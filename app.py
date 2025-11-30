@@ -9,7 +9,7 @@ from PIL import Image, UnidentifiedImageError
 import numpy as np
 
 # -----------------------
-# Flask basic setup
+# Flask basic setup!
 # -----------------------
 app = Flask(__name__)
 
