@@ -2,18 +2,18 @@ import os
 import traceback
 
 from flask import Flask, request, jsonify
-from werkzeug.utils import secure_filename
+
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from PIL import Image, UnidentifiedImageError
 import numpy as np
 
-# -----------------------
+
 # Flask basic setup!
-# -----------------------
+
 app = Flask(__name__)
 
-# Limit upload size: here 4 MB
+# Limit upload size is 4 MB
 # If user uploads a bigger file, Flask will throw RequestEntityTooLarge (413)
 app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024  # 4 MB
 
@@ -23,16 +23,16 @@ ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif"}
 # Image size expected by the model (adapt to your model)
 IMG_SIZE = (128, 128)
 
-# Path to your trained Keras model (.h5) file
+# Path to your trained Keras model (.hdf5) file
 MODEL_PATH = os.path.join("model", "cats_vs_dogs_model.hdf5")
 
 # Global variable for the model
 model = None
 
 
-# -----------------------
+
 # Helpers
-# -----------------------
+
 def allowed_file(filename: str) -> bool:
     """
     Check if the file has an allowed extension.
@@ -73,9 +73,9 @@ def prepare_image(file_stream) -> np.ndarray:
     return img_array
 
 
-# -----------------------
+
 # Error handlers
-# -----------------------
+
 @app.errorhandler(RequestEntityTooLarge)
 def handle_large_file(e):
     """
@@ -84,9 +84,9 @@ def handle_large_file(e):
     return jsonify({"error": "File too large. Maximum size is 4MB."}), 413
 
 
-# -----------------------
+
 # Routes
-# -----------------------
+
 @app.route("/health", methods=["GET"])
 def health():
     """
@@ -144,8 +144,7 @@ def predict():
 
     # 6. Run the model prediction
     try:
-        # For a binary classifier with a final sigmoid neuron
-        # model.predict(...) returns something like [[0.87]]
+        
         preds = model.predict(img_array)
         prob_dog = float(preds[0][0])  # convert np.float32 to Python float
 
@@ -157,8 +156,7 @@ def predict():
             label = "cat"
             confidence = 1.0 - prob_dog
 
-        # Even if the image is "car" or "tree", the model still outputs cat or dog.
-        # The important part for your assignment is: the API MUST NOT crash.
+        
         return jsonify({
             "prediction": label,
             "confidence": round(confidence, 4)
@@ -171,9 +169,9 @@ def predict():
         return jsonify({"error": "Prediction failed due to an internal error."}), 500
 
 
-# -----------------------
+
 # App entry point
-# -----------------------
+
 if __name__ == "__main__":
     # Load the model when the server starts
     load_model_safe()
